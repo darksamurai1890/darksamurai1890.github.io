@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>darksamurai1890 – Frontend &amp; full-stack engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--void:#05030a;--ember:#ff8a3d;--photon:#ffe2b8;--lens:#6ea8ff;--dust:#9a90b8;--panel:#0d0a18;--line:#241d3a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--void);color:#e9e4f5;font:400 1.05rem/1.65 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0;line-height:1.05}
+a{color:var(--photon)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--lens);outline-offset:3px}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-text{position:relative;padding:0 6vw;max-width:34rem}
+.hero h1{font-weight:800;font-size:clamp(2.8rem,8vw,5.5rem);letter-spacing:-.03em;color:var(--photon);text-shadow:0 0 40px rgba(255,138,61,.35)}
+.hero p{color:var(--dust);margin:1rem 0 1.6rem;max-width:30rem}
+.btn{display:inline-block;padding:.7rem 1.2rem;border:1px solid var(--ember);color:var(--photon);text-decoration:none;border-radius:999px;font-weight:500;transition:background .2s}
+.btn:hover{background:rgba(255,138,61,.15)}
+main{max-width:62rem;margin:0 auto;padding:5rem 6vw}
+section{margin-bottom:5rem}
+h2{font-size:2rem;font-weight:800;margin-bottom:1.4rem;color:var(--photon)}
+.about{max-width:40rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem;padding:0;list-style:none}
+.chips li{padding:.3rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:#d8d0ee;font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:1rem}
+.card{display:block;padding:1.2rem;background:var(--panel);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;transition:border-color .2s,transform .2s}
+.card:hover{border-color:var(--ember);transform:translateY(-3px)}
+.card h3{font-size:1.15rem;color:var(--photon);margin-bottom:.4rem}
+.card p{margin:0 0 .8rem;color:var(--dust);font-size:.95rem}
+.card small{color:var(--lens)}
+.stats{display:flex;flex-wrap:wrap;gap:2.5rem}
+.stat b{display:block;font:800 2.6rem "Bricolage Grotesque",sans-serif;color:var(--ember)}
+.stat span{color:var(--dust)}
+.links{display:flex;flex-wrap:wrap;gap:.8rem}
+footer{text-align:center;color:var(--dust);padding:2rem;font-size:.9rem}
+@media(max-width:800px){.hero{align-items:flex-end;padding-bottom:12vh}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <h1>darksamurai1890</h1>
+    <p>Frontend and full-stack engineer. Building useful things and learning in public.</p>
+    <a class="btn" href="#projects">See projects</a>
+  </div>
+</header>
+<main>
+  <section class="about" id="about">
+    <h2>About</h2>
+    <p>I build interfaces and the hardware they talk to: ESP32 navigation displays, STM32 signal processing for sound localization, and camera-based gesture controls. Working remote, shipping in public.</p>
+    <ul class="chips"><li>JavaScript</li><li>Python</li><li>C / C++</li><li>MATLAB</li><li>ESP32</li><li>STM32</li><li>Computer vision</li><li>Signal processing</li></ul>
+  </section>
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="grid" id="repos"></div>
+  </section>
+  <section id="stats">
+    <h2>GitHub</h2>
+    <div class="stats" id="statbox"></div>
+  </section>
+  <section id="contact">
+    <h2>Find me</h2>
+    <div class="links">
+      <a class="btn" id="gh" href="https://github.com/darksamurai1890">GitHub</a>
+    </div>
+  </section>
+</main>
+<footer>darksamurai1890 · drawn in a gravity well.</footer>
+<script>
+const USER='darksamurai1890';
+
+/* ---- black hole ---- */
+const c=document.getElementById('sky'),x=c.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W,H,cx,cy,R,tilt=.28,tt=.28,t=0;
+const stars=Array.from({length:260},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.3+.3,p:Math.random()*6}));
+const P=Array.from({length:1600},()=>{const u=Math.random();return{r:1.7+u*u*2.8,a:Math.random()*6.283}});
+function size(){
+  const d=devicePixelRatio||1;W=c.clientWidth;H=c.clientHeight;
+  c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+  R=Math.min(W,H)*.1;cx=W>800?W*.68:W*.5;cy=H*(W>800?.5:.34);
+}
+function particles(back){
+  for(const p of P){
+    const a=p.a+t*3.2/Math.pow(p.r,1.5),s=Math.sin(a),co=Math.cos(a);
+    if((s<0)!==back)continue;
+    const heat=(4.5-p.r)/2.8,hue=18+heat*30,l=48+heat*30;
+    const al=(.25+.6*(.5+.5*Math.cos(a+.6)))*(.6+heat*.4);
+    x.fillStyle=`hsla(${hue},100%,${l}%,${al})`;
+    x.fillRect(cx+p.r*R*co,cy+p.r*R*s*tilt,1.7,1.7);
+    if(back){ // light bent over the top of the hole
+      const lr=R*(1.12+(p.r-1.7)*.2);
+      x.fillRect(cx+lr*co,cy-lr*Math.abs(s)*.95,1.5,1.5);
+    }else{ // fainter arc under it
+      const lr=R*(1.1+(p.r-1.7)*.15);
+      x.globalAlpha=.3;x.fillRect(cx+lr*co,cy+lr*s*.9,1.3,1.3);x.globalAlpha=1;
+    }
+  }
+}
+function frame(){
+  if(!reduce)t+=.016;
+  tilt+=(tt-tilt)*.05;
+  x.globalCompositeOperation='source-over';
+  x.fillStyle='#05030a';x.fillRect(0,0,W,H);
+  for(const s of stars){x.globalAlpha=.35+.4*Math.sin(t*1.5+s.p);x.fillStyle='#cfd8ff';x.fillRect(s.x*W,s.y*H,s.s,s.s)}
+  x.globalAlpha=1;
+  const g=x.createRadialGradient(cx,cy,R,cx,cy,R*5.5);
+  g.addColorStop(0,'rgba(255,120,40,.25)');g.addColorStop(1,'rgba(255,120,40,0)');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';particles(true);
+  x.globalCompositeOperation='source-over';
+  x.shadowBlur=32;x.shadowColor='#ffb066';x.fillStyle='#000';x.strokeStyle='#ffe2b8';x.lineWidth=1.5;
+  x.beginPath();x.arc(cx,cy,R,0,6.283);x.fill();x.stroke();x.shadowBlur=0;
+  x.globalCompositeOperation='lighter';particles(false);
+  if(!reduce)requestAnimationFrame(frame);
+}
+addEventListener('resize',()=>{size();if(reduce)frame()});
+addEventListener('pointermove',e=>{tt=.14+(e.clientY/innerHeight)*.34});
+size();frame();
+
+/* ---- repos + stats from GitHub API ---- */
+const fallback=[
+  {name:'BikeNav',description:'Bluetooth motorcycle navigation display using ESP32 and Google Maps notifications.',language:'',stargazers_count:0,html_url:'https://github.com/darksamurai1890/BikeNav'},
+  {name:'TDOA-Localization-System',description:'Real-time acoustic localization with TDOA and GCC-PHAT. STM32 firmware plus Python/MATLAB 3D mapping.',language:'',stargazers_count:0,html_url:'https://github.com/darksamurai1890/TDOA-Localization-System'},
+  {name:'gesture-game-controller',description:'Control games with real-time hand gestures from a camera. Touch-free input.',language:'',stargazers_count:0,html_url:'https://github.com/darksamurai1890/gesture-game-controller'},
+  {name:'esp32-face-recognition-modle-',description:'Face recognition on ESP32.',language:'',stargazers_count:0,html_url:'https://github.com/darksamurai1890/esp32-face-recognition-modle-'}
+];
+function esc(s){return String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function showRepos(list){
+  document.getElementById('repos').innerHTML=list.map(r=>
+    `<a class="card" href="${esc(r.html_url)}"><h3>${esc(r.name)}</h3><p>${esc(r.description||'No description yet.')}</p><small>${esc(r.language||'')} ${r.stargazers_count?'· ★ '+r.stargazers_count:''}</small></a>`).join('');
+}
+function showStats(o){
+  document.getElementById('statbox').innerHTML=Object.entries(o).map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join('');
+}
+showRepos(fallback);showStats({Repos:'–',Followers:'–',Stars:'–'});
+if(USER){
+  document.getElementById('gh').href='https://github.com/'+USER;
+  (async()=>{
+    try{
+      const [u,r]=await Promise.all([
+        fetch('https://api.github.com/users/'+USER).then(r=>r.json()),
+        fetch('https://api.github.com/users/'+USER+'/repos?per_page=100&sort=updated').then(r=>r.json())
+      ]);
+      const own=r.filter(x=>!x.fork);
+      const stars=own.reduce((n,x)=>n+x.stargazers_count,0);
+      showStats({Repos:u.public_repos,Followers:u.followers,Stars:stars});
+      showRepos(own.sort((a,b)=>b.stargazers_count-a.stargazers_count).slice(0,6));
+    }catch(e){/* keep fallback */}
+  })();
+}
+</script>
+</body>
+</html>
